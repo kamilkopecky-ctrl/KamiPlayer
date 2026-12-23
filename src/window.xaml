@@ -1,0 +1,157 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Promítač" Width="1000" Height="620" MinWidth="520" MinHeight="320"
+        Background="#0E0E10" AllowDrop="True" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Accent" Color="#3FA9F5"/>
+    <SolidColorBrush x:Key="Fg" Color="#E6E6E6"/>
+    <SolidColorBrush x:Key="FgDim" Color="#9A9AA0"/>
+    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <Style x:Key="Btn" TargetType="Button">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+      <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="Width" Value="38"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="Transparent" CornerRadius="6">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="b" Property="Background" Value="#22FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="b" Property="Background" Value="#38FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.35"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Fill" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Grid Background="Transparent">
+              <Border Height="4" CornerRadius="2" Background="{StaticResource Accent}" VerticalAlignment="Center"/>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Empty" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Grid Background="Transparent">
+              <Border Height="4" CornerRadius="2" Background="#3AFFFFFF" VerticalAlignment="Center"/>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Knob" TargetType="Thumb">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Thumb">
+            <Ellipse x:Name="e" Width="12" Height="12" Fill="White"/>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="e" Property="Width" Value="15"/>
+                <Setter TargetName="e" Property="Height" Value="15"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Bar" TargetType="Slider">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="IsMoveToPointEnabled" Value="True"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Slider">
+            <Grid Height="20" Background="Transparent">
+              <Track x:Name="PART_Track">
+                <Track.DecreaseRepeatButton>
+                  <RepeatButton Style="{StaticResource Fill}" Command="{x:Static Slider.DecreaseLarge}"/>
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                  <RepeatButton Style="{StaticResource Empty}" Command="{x:Static Slider.IncreaseLarge}"/>
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                  <Thumb Style="{StaticResource Knob}"/>
+                </Track.Thumb>
+              </Track>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Obraz: pod nativním oknem s videem je úvodní plocha, viditelná, když nic nehraje. -->
+    <Grid x:Name="VideoArea" Background="Black">
+      <Grid x:Name="Placeholder" Background="#0E0E10" Cursor="Hand">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+          <TextBlock Text="&#xE714;" FontFamily="{StaticResource Icons}" FontSize="56" Foreground="#3FA9F5" HorizontalAlignment="Center"/>
+          <TextBlock Text="Promítač" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Fg}" HorizontalAlignment="Center" Margin="0,14,0,6"/>
+          <TextBlock Text="Přetáhněte sem film nebo klikněte a vyberte soubor" FontSize="14" Foreground="{StaticResource FgDim}" HorizontalAlignment="Center"/>
+          <TextBlock Text="F1 zobrazí klávesové zkratky" FontSize="12" Foreground="#6A6A70" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+        </StackPanel>
+      </Grid>
+      <Border x:Name="HostSlot"/>
+    </Grid>
+
+    <Border x:Name="BarSlot" Grid.Row="1">
+      <Border x:Name="Bar" Background="#E6161618" Padding="12,4,12,6">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,2">
+            <TextBlock x:Name="TimeCur" DockPanel.Dock="Left" Text="0:00" Foreground="{StaticResource Fg}" FontSize="12" VerticalAlignment="Center" MinWidth="52"/>
+            <TextBlock x:Name="TimeTotal" DockPanel.Dock="Right" Text="0:00" Foreground="{StaticResource FgDim}" FontSize="12" VerticalAlignment="Center" MinWidth="52" TextAlignment="Right"/>
+            <Slider x:Name="Seek" Style="{StaticResource Bar}" Minimum="0" Maximum="1" Margin="8,0" LargeChange="10" SmallChange="5"/>
+          </DockPanel>
+          <DockPanel>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+              <Button x:Name="BOpen" Style="{StaticResource Btn}" Content="&#xE838;" ToolTip="Otevřít soubor (O)"/>
+              <Button x:Name="BPrev" Style="{StaticResource Btn}" Content="&#xE892;" ToolTip="Předchozí soubor (P)"/>
+              <Button x:Name="BPlay" Style="{StaticResource Btn}" Content="&#xE768;" FontSize="20" Width="44" ToolTip="Přehrát / pozastavit (mezerník)"/>
+              <Button x:Name="BStop" Style="{StaticResource Btn}" Content="&#xE71A;" ToolTip="Zastavit"/>
+              <Button x:Name="BNext" Style="{StaticResource Btn}" Content="&#xE893;" ToolTip="Další soubor (N)"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+              <Button x:Name="BSubs" Style="{StaticResource Btn}" Content="&#xE7F0;" ToolTip="Titulky"/>
+              <Button x:Name="BAudio" Style="{StaticResource Btn}" Content="&#xE8D6;" ToolTip="Zvuková stopa"/>
+              <Button x:Name="BMute" Style="{StaticResource Btn}" Content="&#xE767;" ToolTip="Ztlumit (M)"/>
+              <Slider x:Name="Vol" Style="{StaticResource Bar}" Width="96" Minimum="0" Maximum="130" Margin="2,0,8,0" ToolTip="Hlasitost (šipky nahoru a dolů, kolečko myši)"/>
+              <Button x:Name="BMenu" Style="{StaticResource Btn}" Content="&#xE712;" ToolTip="Nabídka (pravé tlačítko myši)"/>
+              <Button x:Name="BFull" Style="{StaticResource Btn}" Content="&#xE740;" ToolTip="Celá obrazovka (Enter, dvojklik)"/>
+            </StackPanel>
+            <TextBlock x:Name="Info" Foreground="{StaticResource FgDim}" FontSize="12" VerticalAlignment="Center" Margin="12,0" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>

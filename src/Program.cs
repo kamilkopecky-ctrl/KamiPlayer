@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using System.Runtime.Versioning;
+using System.Text;
+using System.Windows;
+using Microsoft.Win32;
+
+[assembly: AssemblyTitle("Promítač")]
+[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: TargetFramework(".NETFramework,Version=v4.8")]
+
+namespace Promitac
+{
+    static class Program
+    {
+        public static string Dir = AppDomain.CurrentDomain.BaseDirectory;
+        public static string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Promitac");
+
+        [STAThread]
+        static void Main(string[] args)
+        {
+            if (!File.Exists(Path.Combine(Dir, "libmpv-2.dll")))
+            {
+                MessageBox.Show("Chybí soubor libmpv-2.dll (jádro přehrávače).\n\nSpusťte stahnout-jadro.bat ve složce programu.",
+                    "Promítač", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            Directory.CreateDirectory(DataDir);
+            var app = new Application();
+            app.DispatcherUnhandledException += (s, e) =>
+            {
+                MessageBox.Show("Nastala chyba: " + e.Exception.Message, "Promítač", MessageBoxButton.OK, MessageBoxImage.Warning);
+                e.Handled = true;
+            };
+            app.Run(new PlayerWindow(args).Win);
+        }
+    }
+
+    /// <summary>Nastavení uložené v %APPDATA%\Promitac\nastaveni.ini.</summary>
+    class Settings
+    {
+        public double Volume = 80, SubScale = 1.0, SubPos = 100, Width = 1000, Height = 620;
+        public string SubColor = "#FFFFFF", Codepage = "cp1250";
+        public bool OnTop;
+
+        static string FilePath { get { return Path.Combine(Program.DataDir, "nastaveni.ini"); } }
+        static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+        public static Settings Load()
+        {
+            var s = new Settings();
+            try
+            {
+                if (!File.Exists(FilePath)) return s;
+                var d = new Dictionary<string, string>();
+                foreach (string line in File.ReadAllLines(FilePath, Encoding.UTF8))
+                {
+                    int i = line.IndexOf('=');
+                    if (i > 0) d[line.Substring(0, i).Trim()] = line.Substring(i + 1).Trim();
+                }
+                s.Volume = Num(d, "hlasitost", s.Volume);
+                s.SubScale = Num(d, "velikost_titulku", s.SubScale);
+                s.SubPos = Num(d, "pozice_titulku", s.SubPos);
+                s.Width = Num(d, "sirka", s.Width);
+                s.Height = Num(d, "vyska", s.Height);
+                if (d.ContainsKey("barva_titulku")) s.SubColor = d["barva_titulku"];
+                if (d.ContainsKey("kodovani_titulku")) s.Codepage = d["kodovani_titulku"];
+                s.OnTop = d.ContainsKey("vzdy_navrchu") && d["vzdy_navrchu"] == "ano";
+            }
+            catch { }
+            return s;
+        }
+
+        static double Num(Dictionary<string, string> d, string key, double def)
+        {
+            double v;
+            return d.ContainsKey(key) && double.TryParse(d[key], NumberStyles.Float, Inv, out v) ? v : def;
+        }
+
+        public void Save()
+        {
+            try
+            {
+                File.WriteAllLines(FilePath, new[]
+                {
+                    "hlasitost=" + Volume.ToString("0", Inv),
+                    "velikost_titulku=" + SubScale.ToString("0.0#", Inv),
+                    "pozice_titulku=" + SubPos.ToString("0", Inv),
+                    "barva_titulku=" + SubColor,
+                    "kodovani_titulku=" + Codepage,
+                    "vzdy_navrchu=" + (OnTop ? "ano" : "ne"),
+                    "sirka=" + Width.ToString("0", Inv),
+                    "vyska=" + Height.ToString("0", Inv)
+                }, Encoding.UTF8);
+            }
+            catch { }
+        }
+    }
+
+    /// <summary>Zápis Promítače do nabídky „Otevřít v programu“ ve Windows (jen pro přihlášeného uživatele).</summary>
+    static class FileTypes
+    {
+        public static readonly string[] Video =
+        {
+            ".mkv", ".mp4", ".m4v", ".avi", ".mov", ".wmv", ".webm", ".flv", ".mpg", ".mpeg", ".ts", ".m2ts", ".mts",
+            ".vob", ".ogv", ".3gp", ".divx", ".xvid", ".rm", ".rmvb", ".asf"
+        };
+
+        public static void Register()
+        {
+            string exe = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
+            string cmd = "\"" + exe + "\" \"%1\"";
+            using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\Promitac.Video"))
+            {
+                k.SetValue("", "Video (Promítač)");
+                using (RegistryKey i = k.CreateSubKey("DefaultIcon")) i.SetValue("", "\"" + exe + "\",0");
+                using (RegistryKey c = k.CreateSubKey(@"shell\open\command")) c.SetValue("", cmd);
+            }
+            using (RegistryKey app = Registry.CurrentUser.CreateSubKey(@"Software\Classes\Applications\Promitac.exe"))
+            {
+                app.SetValue("FriendlyAppName", "Promítač");
+                using (RegistryKey c = app.CreateSubKey(@"shell\open\command")) c.SetValue("", cmd);
+                using (RegistryKey st = app.CreateSubKey("SupportedTypes"))
+                    foreach (string ext in Video) st.SetValue(ext, "");
+            }
+            foreach (string ext in Video)
+                using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + ext + @"\OpenWithProgids"))
+                    k.SetValue("Promitac.Video", new byte[0], RegistryValueKind.None);
+            SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
+        }
+
+        [System.Runtime.InteropServices.DllImport("shell32.dll")]
+        static extern void SHChangeNotify(int eventId, int flags, IntPtr item1, IntPtr item2);
+    }
+}
