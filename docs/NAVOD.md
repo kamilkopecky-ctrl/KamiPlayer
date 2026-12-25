@@ -15,6 +15,7 @@ Kami Player je přehrávač filmů a seriálů pro Windows. Přehraje skoro jak�
 9. [Otevírání filmů dvojklikem](#9-otevírání-filmů-dvojklikem)
 10. [Klávesové zkratky](#10-klávesové-zkratky)
 11. [Řešení potíží](#11-řešení-potíží)
+12. [Podpora autora](#12-podpora-autora)
 
 ---
 
@@ -204,3 +205,7 @@ Fungují i multimediální klávesy na klávesnici (přehrát, další, předcho
 **Film začíná uprostřed, i když ho chci od začátku.** Přehrávač pokračuje od uloženého místa. Stiskněte **Ctrl+←** opakovaně, nebo klikněte na začátek posuvníku.
 
 **Kde jsou uložená nastavení?** Ve složce `%APPDATA%\KamiPlayer`. Když ji smažete, přehrávač začne s výchozím nastavením a zapomene uložená místa ve filmech.
+
+## 12. Podpora autora
+
+Kami Player je zdarma. Jestli se vám líbí, můžete podpořit jeho další vývoj na **[buymeacoffee.com/kopeckyk](https://buymeacoffee.com/kopeckyk)**. Odkaz otevřete i přímo z programu: na úvodní obrazovce kliknutím na **☕ Podpořte autora**, nebo v hlavní nabídce volbou **Podpořit autora**.

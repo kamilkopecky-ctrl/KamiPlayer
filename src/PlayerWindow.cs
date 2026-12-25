@@ -97,6 +97,10 @@ namespace KamiPlayer
             Win.PreviewMouseWheel += (s, e) => { if ((menu == null || !menu.IsOpen) && !listPanel.IsMouseOver) Volume(e.Delta > 0 ? 5 : -5); };
             placeholder.MouseLeftButtonUp += (s, e) => Open();
             placeholder.MouseRightButtonUp += (s, e) => ShowMenu(null);
+            var support = (TextBlock)Win.FindName("Support");
+            support.MouseLeftButtonUp += (s, e) => { e.Handled = true; Program.OpenSupport(); };
+            support.MouseEnter += (s, e) => support.Foreground = (Brush)Win.Resources["Accent"];
+            support.MouseLeave += (s, e) => support.Foreground = new SolidColorBrush(Color.FromRgb(0x8A, 0x8A, 0x90));
 
             bOpen.Click += (s, e) => Open();
             bPlay.Click += (s, e) => TogglePause();
@@ -713,6 +717,7 @@ namespace KamiPlayer
             m.Items.Add(new Separator());
             Item(m, "Přidat do nabídky „Otevřít v programu“", null, RegisterTypes);
             Item(m, "Klávesové zkratky", "F1", Help);
+            Item(m, "☕ Podpořit autora (Buy Me a Coffee)", null, Program.OpenSupport);
             Item(m, "Konec", "Alt+F4", () => Win.Close());
             OpenMenu(m, anchor);
         }

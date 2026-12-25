@@ -17,6 +17,13 @@ namespace KamiPlayer
     static class Program
     {
         public static string Dir = AppDomain.CurrentDomain.BaseDirectory;
+        public const string SupportUrl = "https://buymeacoffee.com/kopeckyk";
+
+        public static void OpenSupport()
+        {
+            try { System.Diagnostics.Process.Start(SupportUrl); } catch { }
+        }
+
         public static string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KamiPlayer");
 
         [STAThread]

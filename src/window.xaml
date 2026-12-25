@@ -147,6 +147,8 @@
           <TextBlock Text="Přetáhněte sem film nebo klikněte a vyberte soubor" FontSize="14" Foreground="{StaticResource FgDim}" HorizontalAlignment="Center"/>
           <TextBlock Text="F1 zobrazí klávesové zkratky" FontSize="12" Foreground="#6A6A70" HorizontalAlignment="Center" Margin="0,6,0,0"/>
         </StackPanel>
+        <TextBlock x:Name="Support" Text="☕  Líbí se vám Kami Player? Podpořte autora" FontSize="12" Foreground="#8A8A90" Cursor="Hand"
+                   HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18" ToolTip="buymeacoffee.com/kopeckyk"/>
       </Grid>
       <Border x:Name="HostSlot"/>
     </Grid>
