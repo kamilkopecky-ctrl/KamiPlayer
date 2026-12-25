@@ -97,6 +97,10 @@ Požadavky: Windows 10 nebo 11, 64bitové. Program běží na .NET Frameworku 4.
 
 Kami Player je zdarma. Jestli se vám líbí a chcete podpořit jeho další vývoj, můžete mi koupit kávu na **[buymeacoffee.com/kopeckyk](https://buymeacoffee.com/kopeckyk)**. Odkaz najdete i přímo v programu, na úvodní obrazovce a v nabídce. Děkuji!
 
+### Licence
+
+Kami Player je svobodný software pod licencí **[GNU GPL v3](LICENSE)**. Můžete ho zdarma používat, šířit i upravovat. Upravené verze ale musí zůstat otevřené pod stejnou licencí. Jádro přehrávače [mpv / libmpv](https://mpv.io) je samostatný projekt s vlastní licencí.
+
 ---
 
 ## English
@@ -189,3 +193,7 @@ The detailed documentation is in Czech:
 ### ☕ Support
 
 Kami Player is free. If you like it and want to support further development, you can buy me a coffee at **[buymeacoffee.com/kopeckyk](https://buymeacoffee.com/kopeckyk)**. The link is also in the program, on the start screen and in the menu. Thank you!
+
+### License
+
+Kami Player is free software licensed under the **[GNU GPL v3](LICENSE)**. You may use, share and modify it free of charge. Modified versions must stay open under the same license. The player engine [mpv / libmpv](https://mpv.io) is a separate project with its own license.
