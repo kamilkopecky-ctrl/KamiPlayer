@@ -1,0 +1,21 @@
+Kami Player
+===========
+
+[CZ] Spusťte KamiPlayer.exe a přetáhněte do okna film. Nic se neinstaluje.
+     Soubor libmpv-2.dll (jádro přehrávače) musí zůstat ve stejné složce jako KamiPlayer.exe.
+     Návod a zdrojový kód: https://github.com/kamilkopecky-ctrl/KamiPlayer
+     Podpořit autora: https://buymeacoffee.com/kopeckyk
+
+[EN] Run KamiPlayer.exe and drop a movie into the window. No installation needed.
+     Keep libmpv-2.dll (player engine) in the same folder as KamiPlayer.exe.
+     Documentation and source code: https://github.com/kamilkopecky-ctrl/KamiPlayer
+     Support the author: https://buymeacoffee.com/kopeckyk
+
+Požadavky / Requirements: Windows 10/11 64-bit.
+
+Licence / License
+-----------------
+Kami Player: GNU GPL v3 (LICENSE).
+libmpv-2.dll: jádro přehrávače mpv / mpv player engine (GPL), https://mpv.io
+Zdrojový kód / source code: https://github.com/mpv-player/mpv
+Build: https://github.com/shinchiro/mpv-winbuild-cmake (vydání / release 20261210)

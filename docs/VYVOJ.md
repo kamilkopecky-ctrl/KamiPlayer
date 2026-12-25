@@ -34,6 +34,8 @@ sestavit.bat         (přeloží src\*.cs do KamiPlayer.exe)
 | `src/PlayerWindow.cs` | hlavní okno: start jádra a jeho volby, stav přehrávání, klávesy, akce, nabídky, celá obrazovka |
 | `src/Playlist.cs` | seznam přehrávání (partial třída `PlayerWindow`), čtení a zápis `.m3u8`, `Natural` (řazení), `FolderPicker` |
 | `src/Language.cs` | přepínání jazyka (čeština / angličtina): texty prvků z XAML, anglické názvy jazyků stop, nabídka Jazyk / Language |
+| `src/Engine.cs` | najde jádro libmpv-2.dll (složka programu nebo %LOCALAPPDATA%\KamiPlayer), a když chybí, po potvrzení ho stáhne s ukazatelem průběhu a vybalí přes `tar.exe` |
+| `.github/workflows/vydani.yml` | GitHub Actions: po každém pushi do `main` sestaví exe, přibalí jádro a vytvoří vydání (Release) |
 | `src/window.xaml` | vzhled: styly tlačítek a posuvníků, úvodní plocha, panel seznamu, lišta |
 | `src/app.manifest` | DPI awareness, verze Windows |
 | `src/ikona.ico` | ikona (vygenerovaná skriptem, 16–256 px) |
@@ -107,6 +109,14 @@ Každý text, který vidí uživatel, se v kódu píše jako `L.T("česky", "Eng
 ### Nastavení
 
 `Settings` je jednoduchý ini soubor `klíč=hodnota` v UTF-8. Obsahuje hlasitost, vzhled a kódování titulků, vždy navrchu, viditelnost seznamu, opakování, přidávání ze složky a velikost okna.
+
+## Vydávání
+
+Po každém pushi do `main` spustí GitHub Actions (`.github/workflows/vydani.yml`) na stroji s Windows `sestavit.bat`, stáhne jádro (stejné vydání jako `Engine.cs`), zabalí ZIP s `KamiPlayer.exe`, `libmpv-2.dll`, `LICENSE` a `docs/CTI-ME.txt` a vytvoří vydání `vX.Y.N`. X.Y je hlavní a vedlejší číslo z `AssemblyVersion` v `src/Program.cs` a N je pořadové číslo sestavení. Poznámky k vydání se berou ze zprávy commitu. Při větší změně zvyšte verzi v `AssemblyVersion`.
+
+Sestavený `KamiPlayer.exe` je v repozitáři taky, proto ho po každé změně sestavte a commitněte spolu se zdrojovým kódem. Jádro (123 MB) v repozitáři být nemůže kvůli limitu GitHubu 100 MB na soubor.
+
+Když se mění verze jádra, je potřeba změnit adresu na dvou místech: `Engine.cs` (konstanta `Url`) a `vydani.yml` (`JADRO_URL`). Pak upravte i `docs/CTI-ME.txt`.
 
 ## Ladění
 

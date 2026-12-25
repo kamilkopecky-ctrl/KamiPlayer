@@ -1,0 +1,64 @@
+# Po každém nahrání změn do větve main sestaví Kami Player a vytvoří nové vydání (Release)
+# se ZIPem ke stažení (KamiPlayer.exe + jádro libmpv-2.dll + licence + CTI-ME.txt).
+# Verze = hlavní a vedlejší číslo z AssemblyVersion v src/Program.cs + pořadové číslo sestavení.
+name: Sestavení a vydání
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vydani
+  cancel-in-progress: false
+
+env:
+  JADRO_URL: https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261210/mpv-dev-x86_64-20261210-git-afd386480c.7z
+
+jobs:
+  vydani:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sestavit KamiPlayer.exe
+        shell: cmd
+        run: call sestavit.bat
+
+      - name: Stáhnout jádro libmpv
+        shell: pwsh
+        run: |
+          Invoke-WebRequest $env:JADRO_URL -OutFile mpv.7z
+          7z e mpv.7z libmpv-2.dll -y | Out-Null
+          if (-not (Test-Path libmpv-2.dll)) { throw 'libmpv-2.dll se nepodařilo vybalit' }
+
+      - name: Zabalit
+        shell: pwsh
+        run: |
+          $m = Select-String -Path src/Program.cs -Pattern 'AssemblyVersion\("(\d+)\.(\d+)' | Select-Object -First 1
+          $verze = "$($m.Matches[0].Groups[1].Value).$($m.Matches[0].Groups[2].Value).${{ github.run_number }}"
+          New-Item -ItemType Directory dist/KamiPlayer -Force | Out-Null
+          Copy-Item KamiPlayer.exe, libmpv-2.dll, LICENSE, docs/CTI-ME.txt dist/KamiPlayer/
+          Compress-Archive dist/KamiPlayer "dist/KamiPlayer-$verze-win64.zip"
+          Copy-Item KamiPlayer.exe dist/KamiPlayer.exe
+          "VERZE=$verze" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Vytvořit vydání
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZPRAVA: ${{ github.event.head_commit.message }}
+        run: |
+          $zprava = ($env:ZPRAVA -split "`n" | Where-Object { $_ -notmatch '^Co-Authored-By:' }) -join "`n"
+          $poznamky = @"
+          $zprava
+
+          **Stažení:** ZIP rozbalte a spusťte ``KamiPlayer.exe``. / Unzip and run ``KamiPlayer.exe``.
+          Samotný ``KamiPlayer.exe`` si jádro přehrávače stáhne při prvním spuštění. / The standalone ``KamiPlayer.exe`` downloads the player engine on first start.
+          "@
+          $poznamky | Out-File poznamky.md -Encoding utf8
+          gh release create "v$env:VERZE" "dist/KamiPlayer-$env:VERZE-win64.zip" dist/KamiPlayer.exe `
+            --title "Kami Player $env:VERZE" --notes-file poznamky.md --latest

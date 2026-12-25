@@ -2,6 +2,8 @@
 
 [Čeština](#čeština) · [English](#english)
 
+**[⬇ Stáhnout / Download](https://github.com/kamilkopecky-ctrl/KamiPlayer/releases/latest)**
+
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-podpořit%20%2F%20support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/kopeckyk)
 
 ![Kami Player](docs/img/okno.png)
@@ -80,11 +82,13 @@
 | E | seznam přehrávání |
 | F1 | všechny zkratky |
 
-### Jak začít
+### Stažení a spuštění
 
-1. Spusťte `stahnout-jadro.bat`, stáhne jádro přehrávače `libmpv-2.dll` (jednou, asi 30 MB ke stažení).
-2. Spusťte `sestavit.bat`, vytvoří program `KamiPlayer.exe`. Nic dalšího se instalovat nemusí.
-3. Spusťte `KamiPlayer.exe` a přetáhněte do něj film.
+**[⬇ Stáhnout nejnovější verzi](https://github.com/kamilkopecky-ctrl/KamiPlayer/releases/latest)**: ZIP rozbalte a spusťte `KamiPlayer.exe`. Nic se neinstaluje.
+
+Stačí i samotný [`KamiPlayer.exe`](KamiPlayer.exe) z repozitáře. Jádro přehrávače (asi 30 MB) si stáhne při prvním spuštění.
+
+Kdo chce program sestavit sám ze zdrojového kódu, spustí `sestavit.bat` (a pro jádro `stahnout-jadro.bat`).
 
 Požadavky: Windows 10 nebo 11, 64bitové. Program běží na .NET Frameworku 4.8, který je ve Windows už obsažený.
 
@@ -175,11 +179,13 @@ Kami Player je svobodný software pod licencí **[GNU GPL v3](LICENSE)**. Může
 | E | playlist |
 | F1 | all shortcuts |
 
-### Getting started
+### Download and run
 
-1. Run `stahnout-jadro.bat` to download the player engine `libmpv-2.dll` (once, about a 30 MB download).
-2. Run `sestavit.bat` to build `KamiPlayer.exe`. Nothing else needs to be installed.
-3. Start `KamiPlayer.exe` and drag a movie into it.
+**[⬇ Download the latest version](https://github.com/kamilkopecky-ctrl/KamiPlayer/releases/latest)**: unzip it and run `KamiPlayer.exe`. No installation needed.
+
+The standalone [`KamiPlayer.exe`](KamiPlayer.exe) from the repository works too. It downloads the player engine (about 30 MB) on first start.
+
+To build it yourself from source, run `sestavit.bat` (and `stahnout-jadro.bat` for the engine).
 
 Requirements: 64-bit Windows 10 or 11. The program runs on .NET Framework 4.8, which is part of Windows.
 

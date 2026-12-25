@@ -30,12 +30,7 @@ namespace KamiPlayer
         static void Main(string[] args)
         {
             L.Apply(Settings.Load().Language);
-            if (!File.Exists(Path.Combine(Dir, "libmpv-2.dll")))
-            {
-                MessageBox.Show(L.T("Chybí soubor libmpv-2.dll (jádro přehrávače).\n\nSpusťte stahnout-jadro.bat ve složce programu.", "The file libmpv-2.dll (player engine) is missing.\n\nRun stahnout-jadro.bat in the program folder."),
-                    "Kami Player", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
+            if (!Engine.Ensure()) return;
             Directory.CreateDirectory(DataDir);
             var app = new Application();
             app.DispatcherUnhandledException += (s, e) =>

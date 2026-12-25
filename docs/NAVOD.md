@@ -21,12 +21,12 @@ Kami Player je přehrávač filmů a seriálů pro Windows. Přehraje skoro jak�
 
 ## 1. Instalace a spuštění
 
-Program nepotřebuje instalaci. Stačí složka `KamiPlayer`, ve které musí být dva soubory:
+Program nepotřebuje instalaci.
 
-- `KamiPlayer.exe`, tedy samotný program,
-- `libmpv-2.dll`, jádro přehrávače (asi 120 MB).
+- **Nejjednodušší:** stáhněte ZIP z [nejnovějšího vydání](https://github.com/kamilkopecky-ctrl/KamiPlayer/releases/latest), rozbalte ho a spusťte `KamiPlayer.exe`.
+- **Jen exe:** stáhnete-li samotný `KamiPlayer.exe`, při prvním spuštění se zeptá, jestli může stáhnout jádro přehrávače (asi 30 MB). Po potvrzení ho stáhne a uloží vedle sebe (nebo do `%LOCALAPPDATA%\KamiPlayer`, když do složky programu nemůže zapisovat).
 
-Když jádro chybí, program to při spuštění oznámí. Stáhnete ho dvojklikem na `stahnout-jadro.bat`.
+Ve složce programu pak jsou dva soubory: `KamiPlayer.exe` (samotný program) a `libmpv-2.dll` (jádro přehrávače, asi 120 MB).
 
 Na plochu si můžete dát zástupce: klikněte pravým tlačítkem na `KamiPlayer.exe` a zvolte **Zobrazit další možnosti → Odeslat → Plocha (vytvořit zástupce)**.
 
