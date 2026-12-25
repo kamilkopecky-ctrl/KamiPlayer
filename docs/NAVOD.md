@@ -142,6 +142,8 @@ Na celé obrazovce se lišta a kurzor myši po chvíli schovají. Stačí pohnou
 
 Volba **Vždy navrchu** (klávesa **T**) nechá okno přehrávače nad ostatními okny. Hodí se, když se díváte při jiné práci.
 
+**Jazyk.** Přehrávač se zobrazí česky nebo anglicky podle jazyka Windows. Přepnout ho můžete v hlavní nabídce volbou **Jazyk / Language**. Změna platí hned a zůstane uložená.
+
 ## 8. Pokračování tam, kde jste skončili
 
 Když film zavřete uprostřed, přehrávač si místo zapamatuje. Příště film pokračuje od něj, i se zvolenými titulky, zvukovou stopou a posunem titulků.

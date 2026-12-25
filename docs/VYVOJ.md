@@ -33,6 +33,7 @@ sestavit.bat         (přeloží src\*.cs do KamiPlayer.exe)
 | `src/Native.cs` | Win32 volání, `VideoHost`: nativní okno uvnitř WPF, do kterého kreslí mpv, a zpracování myši nad videem |
 | `src/PlayerWindow.cs` | hlavní okno: start jádra a jeho volby, stav přehrávání, klávesy, akce, nabídky, celá obrazovka |
 | `src/Playlist.cs` | seznam přehrávání (partial třída `PlayerWindow`), čtení a zápis `.m3u8`, `Natural` (řazení), `FolderPicker` |
+| `src/Language.cs` | přepínání jazyka (čeština / angličtina): texty prvků z XAML, anglické názvy jazyků stop, nabídka Jazyk / Language |
 | `src/window.xaml` | vzhled: styly tlačítek a posuvníků, úvodní plocha, panel seznamu, lišta |
 | `src/app.manifest` | DPI awareness, verze Windows |
 | `src/ikona.ico` | ikona (vygenerovaná skriptem, 16–256 px) |
@@ -98,6 +99,10 @@ C:\cesta\k\souboru.mkv
 ```
 
 `#KAMIPLAYER-DIL` je index (od 0) naposledy přehrávaného dílu. Když je seznam otevřený ze souboru (`currentList`), `SaveCurrentList()` ho přepisuje při každé změně dílu nebo seznamu a při zavření. `OpenList` vlastním parserem (m3u, m3u8, pls a relativní cesty) seznam načte, přidá soubory přes `append` a spustí uložený díl.
+
+### Jazyk rozhraní
+
+Každý text, který vidí uživatel, se v kódu píše jako `L.T("česky", "English")`. `L.En` určuje jazyk. Nastavení `jazyk` může být `auto` (podle jazyka Windows: čeština a slovenština → česky, jinak anglicky), `cs` nebo `en`. Texty a tipy z `window.xaml` přepisuje `ApplyLanguage()` (tabulky v `Language.cs`). Nabídky se staví vždy znovu, takže se přepnou samy. Nový text proto vždy pište jako `L.T(...)` a nový prvek v XAML přidejte do tabulky v `Language.cs`.
 
 ### Nastavení
 

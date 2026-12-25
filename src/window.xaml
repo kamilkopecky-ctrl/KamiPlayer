@@ -144,8 +144,8 @@
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
           <TextBlock Text="&#xE714;" FontFamily="{StaticResource Icons}" FontSize="56" Foreground="#3FA9F5" HorizontalAlignment="Center"/>
           <TextBlock Text="Kami Player" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Fg}" HorizontalAlignment="Center" Margin="0,14,0,6"/>
-          <TextBlock Text="Přetáhněte sem film nebo klikněte a vyberte soubor" FontSize="14" Foreground="{StaticResource FgDim}" HorizontalAlignment="Center"/>
-          <TextBlock Text="F1 zobrazí klávesové zkratky" FontSize="12" Foreground="#6A6A70" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+          <TextBlock x:Name="PhHint" Text="Přetáhněte sem film nebo klikněte a vyberte soubor" FontSize="14" Foreground="{StaticResource FgDim}" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="PhKeys" Text="F1 zobrazí klávesové zkratky" FontSize="12" Foreground="#6A6A70" HorizontalAlignment="Center" Margin="0,6,0,0"/>
         </StackPanel>
         <TextBlock x:Name="Support" Text="☕  Líbí se vám Kami Player? Podpořte autora" FontSize="12" Foreground="#8A8A90" Cursor="Hand"
                    HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18" ToolTip="buymeacoffee.com/kopeckyk"/>
@@ -159,7 +159,7 @@
         <DockPanel DockPanel.Dock="Top" Margin="14,8,6,4">
           <Button x:Name="LClose" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="&#xE711;" Width="30" Height="28" FontSize="11" ToolTip="Zavřít seznam (E)"/>
           <StackPanel VerticalAlignment="Center">
-            <TextBlock Text="Seznam přehrávání" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Fg}"/>
+            <TextBlock x:Name="ListTitle" Text="Seznam přehrávání" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Fg}"/>
             <TextBlock x:Name="ListInfo" FontSize="11" Foreground="{StaticResource FgDim}" TextTrimming="CharacterEllipsis"/>
           </StackPanel>
         </DockPanel>

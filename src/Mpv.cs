@@ -56,7 +56,7 @@ namespace KamiPlayer
         public MpvPlayer()
         {
             h = MpvNative.mpv_create();
-            if (h == IntPtr.Zero) throw new Exception("Jádro mpv se nepodařilo spustit.");
+            if (h == IntPtr.Zero) throw new Exception(L.T("Jádro mpv se nepodařilo spustit.", "The mpv engine could not be started."));
         }
 
         static byte[] U(string s) { return Encoding.UTF8.GetBytes(s + "\0"); }
@@ -87,7 +87,7 @@ namespace KamiPlayer
         public void Initialize()
         {
             int r = MpvNative.mpv_initialize(h);
-            if (r < 0) throw new Exception("Jádro mpv se nepodařilo spustit: " + ErrorText(r));
+            if (r < 0) throw new Exception(L.T("Jádro mpv se nepodařilo spustit: ", "The mpv engine could not be started: ") + ErrorText(r));
         }
 
         public int Command(params string[] args)

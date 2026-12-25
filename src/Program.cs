@@ -29,9 +29,10 @@ namespace KamiPlayer
         [STAThread]
         static void Main(string[] args)
         {
+            L.Apply(Settings.Load().Language);
             if (!File.Exists(Path.Combine(Dir, "libmpv-2.dll")))
             {
-                MessageBox.Show("Chybí soubor libmpv-2.dll (jádro přehrávače).\n\nSpusťte stahnout-jadro.bat ve složce programu.",
+                MessageBox.Show(L.T("Chybí soubor libmpv-2.dll (jádro přehrávače).\n\nSpusťte stahnout-jadro.bat ve složce programu.", "The file libmpv-2.dll (player engine) is missing.\n\nRun stahnout-jadro.bat in the program folder."),
                     "Kami Player", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
@@ -39,10 +40,29 @@ namespace KamiPlayer
             var app = new Application();
             app.DispatcherUnhandledException += (s, e) =>
             {
-                MessageBox.Show("Nastala chyba: " + e.Exception.Message, "Kami Player", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(L.T("Nastala chyba: ", "An error occurred: ") + e.Exception.Message, "Kami Player", MessageBoxButton.OK, MessageBoxImage.Warning);
                 e.Handled = true;
             };
             app.Run(new PlayerWindow(args).Win);
+        }
+    }
+
+    /// <summary>Jazyk rozhraní: čeština nebo angličtina, přepíná se za běhu.</summary>
+    static class L
+    {
+        public static bool En;
+        public static string T(string cs, string en) { return En ? en : cs; }
+
+        /// <summary>„auto“ = podle jazyka Windows (čeština a slovenština → česky, jinak anglicky).</summary>
+        public static void Apply(string setting)
+        {
+            if (setting == "cs") En = false;
+            else if (setting == "en") En = true;
+            else
+            {
+                string ui = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+                En = ui != "cs" && ui != "sk";
+            }
         }
     }
 
@@ -50,7 +70,7 @@ namespace KamiPlayer
     class Settings
     {
         public double Volume = 80, SubScale = 1.0, SubPos = 100, Width = 1000, Height = 620;
-        public string SubColor = "#FFFFFF", Codepage = "cp1250";
+        public string SubColor = "#FFFFFF", Codepage = "cp1250", Language = "auto";
         public bool OnTop, ListVisible, LoopList, AutoFolder = true;
 
         static string FilePath { get { return Path.Combine(Program.DataDir, "nastaveni.ini"); } }
@@ -75,6 +95,7 @@ namespace KamiPlayer
                 s.Height = Num(d, "vyska", s.Height);
                 if (d.ContainsKey("barva_titulku")) s.SubColor = d["barva_titulku"];
                 if (d.ContainsKey("kodovani_titulku")) s.Codepage = d["kodovani_titulku"];
+                if (d.ContainsKey("jazyk")) s.Language = d["jazyk"];
                 s.OnTop = d.ContainsKey("vzdy_navrchu") && d["vzdy_navrchu"] == "ano";
                 s.ListVisible = Flag(d, "seznam_zobrazen", s.ListVisible);
                 s.LoopList = Flag(d, "opakovat_seznam", s.LoopList);
@@ -106,6 +127,7 @@ namespace KamiPlayer
                     "pozice_titulku=" + SubPos.ToString("0", Inv),
                     "barva_titulku=" + SubColor,
                     "kodovani_titulku=" + Codepage,
+                    "jazyk=" + Language,
                     "vzdy_navrchu=" + (OnTop ? "ano" : "ne"),
                     "seznam_zobrazen=" + (ListVisible ? "ano" : "ne"),
                     "opakovat_seznam=" + (LoopList ? "ano" : "ne"),

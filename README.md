@@ -63,6 +63,7 @@
 - Vše jde ovládat i klávesami. Přehled zobrazí **F1**.
 - Filmy jde otevírat přetažením do okna nebo na ikonu na ploše.
 - Přehrávač se dá přidat do nabídky **Otevřít v programu** a nastavit jako výchozí pro filmy.
+- **Česky i anglicky:** jazyk se vybere podle Windows a jde přepnout v nabídce **Jazyk / Language**.
 
 ### Nejpoužívanější klávesy
 
@@ -102,7 +103,7 @@ Kami Player je zdarma. Jestli se vám líbí a chcete podpořit jeho další vý
 
 **A movie and TV series player for Windows, built around subtitles.** It plays almost any video format, displays subtitles correctly (including Central European characters), remembers where you stopped, and plays series episode after episode.
 
-> The user interface is in Czech.
+> The user interface is available in **English and Czech**. It follows the Windows language and can be switched in the menu (**Jazyk / Language**).
 
 ### Features
 
@@ -153,6 +154,7 @@ Kami Player je zdarma. Jestli se vám líbí a chcete podpořit jeho další vý
 - Everything can be controlled from the keyboard. Press **F1** for the list of shortcuts.
 - Open movies by dragging them into the window or onto the desktop icon.
 - The player can add itself to the **Open with** menu in Windows and be set as the default video player.
+- **English and Czech** user interface, switchable in the menu.
 
 ### Main keyboard shortcuts
 

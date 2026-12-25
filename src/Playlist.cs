@@ -53,7 +53,7 @@ namespace KamiPlayer
             Click("LDown", () => MoveSelected(1));
             Click("LRemove", RemoveSelected);
             Click("LClear", ClearList);
-            Click("LShuffle", () => { if (mpv != null && playlistCount > 1) { mpv.Command("playlist-shuffle"); Osd("Pořadí zamícháno"); } });
+            Click("LShuffle", () => { if (mpv != null && playlistCount > 1) { mpv.Command("playlist-shuffle"); Osd(L.T("Pořadí zamícháno", "Shuffled")); } });
             Click("LLoop", ToggleLoop);
             Click("LSave", SaveListAs);
             Click("LOpen", OpenListDialog);
@@ -89,9 +89,9 @@ namespace KamiPlayer
                 if (i < 0) return;
                 if (!((ListBoxItem)list.Items[i]).IsSelected) list.SelectedIndex = i;
                 var m = new ContextMenu();
-                Item(m, "Přehrát", "Enter", () => PlayIndex(i));
-                Item(m, "Odebrat ze seznamu", "Delete", RemoveSelected);
-                Item(m, "Zobrazit ve složce", null, () => ShowInFolder(i));
+                Item(m, L.T("Přehrát", "Play"), "Enter", () => PlayIndex(i));
+                Item(m, L.T("Odebrat ze seznamu", "Remove from playlist"), "Delete", RemoveSelected);
+                Item(m, L.T("Zobrazit ve složce", "Show in folder"), null, () => ShowInFolder(i));
                 OpenMenu(m, null);
                 e.Handled = true;
             };
@@ -133,6 +133,7 @@ namespace KamiPlayer
 
         static string Files(int n)
         {
+            if (L.En) return n + (n == 1 ? " file" : " files");
             return n + (n == 1 ? " soubor" : n >= 2 && n <= 4 ? " soubory" : " souborů");
         }
 
@@ -215,7 +216,7 @@ namespace KamiPlayer
             if (insertAt >= 0 && insertAt < before)
                 for (int k = 0; k < added; k++)
                     mpv.Command("playlist-move", (before + k).ToString(CultureInfo.InvariantCulture), (insertAt + k).ToString(CultureInfo.InvariantCulture));
-            if (added > 0) Osd("Přidáno do seznamu: " + Files(added));
+            if (added > 0) Osd(L.T("Přidáno do seznamu: ", "Added to playlist: ") + Files(added));
         }
 
         void OnListDrop(object sender, DragEventArgs e)
@@ -241,16 +242,16 @@ namespace KamiPlayer
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "Přidat do seznamu",
+                Title = L.T("Přidat do seznamu", "Add to playlist"),
                 Multiselect = true,
-                Filter = "Video|" + string.Join(";", VideoExt.Select(x => "*" + x)) + "|Zvuk|*.mp3;*.flac;*.ogg;*.opus;*.m4a;*.wav;*.wma|Všechny soubory|*.*"
+                Filter = "Video|" + string.Join(";", VideoExt.Select(x => "*" + x)) + L.T("|Zvuk|*.mp3;*.flac;*.ogg;*.opus;*.m4a;*.wav;*.wma|Všechny soubory|*.*", "|Audio|*.mp3;*.flac;*.ogg;*.opus;*.m4a;*.wav;*.wma|All files|*.*")
             };
             if (dlg.ShowDialog(Win) == true) Append(dlg.FileNames.OrderBy(f => f, Natural.Instance), -1);
         }
 
         void AddFolder()
         {
-            string dir = FolderPicker.Pick(Win, "Vyberte složku s filmy nebo díly seriálu");
+            string dir = FolderPicker.Pick(Win, L.T("Vyberte složku s filmy nebo díly seriálu", "Choose a folder with movies or episodes"));
             if (dir != null) Append(new[] { dir }, -1);
         }
 
@@ -286,7 +287,7 @@ namespace KamiPlayer
             set.LoopList = !set.LoopList;
             if (mpv != null) mpv.Set("loop-playlist", set.LoopList ? "inf" : "no");
             UpdateListButtons();
-            Osd(set.LoopList ? "Seznam se bude opakovat dokola" : "Opakování seznamu vypnuto");
+            Osd(set.LoopList ? L.T("Seznam se bude opakovat dokola", "Playlist will repeat") : L.T("Opakování seznamu vypnuto", "Playlist repeat off"));
         }
 
         void ToggleAutoFolder()
@@ -307,13 +308,13 @@ namespace KamiPlayer
         {
             if (mpv == null || playlistCount == 0) return;
             string first = mpv.Get("playlist/0/filename") ?? "";
-            string suggested = "Seznam";
+            string suggested = L.T("Seznam", "Playlist");
             try { if (File.Exists(first)) suggested = Path.GetFileName(Path.GetDirectoryName(first)); } catch { }
             var dlg = new Microsoft.Win32.SaveFileDialog
             {
-                Title = "Uložit seznam přehrávání",
-                Filter = "Seznam přehrávání (*.m3u8)|*.m3u8",
-                FileName = string.IsNullOrEmpty(suggested) ? "Seznam" : suggested,
+                Title = L.T("Uložit seznam přehrávání", "Save playlist"),
+                Filter = L.T("Seznam přehrávání (*.m3u8)|*.m3u8", "Playlist (*.m3u8)|*.m3u8"),
+                FileName = string.IsNullOrEmpty(suggested) ? L.T("Seznam", "Playlist") : suggested,
                 DefaultExt = ".m3u8", AddExtension = true
             };
             if (currentList != null) { dlg.InitialDirectory = Path.GetDirectoryName(currentList); dlg.FileName = Path.GetFileName(currentList); }
@@ -323,11 +324,11 @@ namespace KamiPlayer
                 WriteList(dlg.FileName);
                 currentList = dlg.FileName;
                 RefreshList();
-                Osd("Seznam uložen");
+                Osd(L.T("Seznam uložen", "Playlist saved"));
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Win, "Seznam se nepodařilo uložit: " + ex.Message, "Kami Player", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Win, L.T("Seznam se nepodařilo uložit: ", "Could not save the playlist: ") + ex.Message, "Kami Player", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -358,8 +359,8 @@ namespace KamiPlayer
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "Otevřít seznam přehrávání",
-                Filter = "Seznamy přehrávání|*.m3u8;*.m3u;*.pls|Všechny soubory|*.*"
+                Title = L.T("Otevřít seznam přehrávání", "Open playlist"),
+                Filter = L.T("Seznamy přehrávání|*.m3u8;*.m3u;*.pls|Všechny soubory|*.*", "Playlists|*.m3u8;*.m3u;*.pls|All files|*.*")
             };
             if (dlg.ShowDialog(Win) == true) OpenList(dlg.FileName);
         }
@@ -371,10 +372,10 @@ namespace KamiPlayer
             try { parsed = ParseList(path); }
             catch (Exception ex)
             {
-                MessageBox.Show(Win, "Seznam se nepodařilo otevřít: " + ex.Message, "Kami Player", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Win, L.T("Seznam se nepodařilo otevřít: ", "Could not open the playlist: ") + ex.Message, "Kami Player", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            if (parsed.Item1.Count == 0) { MessageBox.Show(Win, "Seznam je prázdný.", "Kami Player"); return; }
+            if (parsed.Item1.Count == 0) { MessageBox.Show(Win, L.T("Seznam je prázdný.", "The playlist is empty."), "Kami Player"); return; }
 
             if (!idle) SavePosition();
             currentList = null;
@@ -385,7 +386,7 @@ namespace KamiPlayer
             currentList = path.EndsWith(".pls", StringComparison.OrdinalIgnoreCase) ? null : path;
             mpv.Command("playlist-play-index", pos.ToString(CultureInfo.InvariantCulture));
             if (!set.ListVisible) ToggleList();
-            if (pos > 0) Osd("Pokračuji dílem " + (pos + 1), 2500);
+            if (pos > 0) Osd(L.T("Pokračuji dílem ", "Continuing with episode ") + (pos + 1), 2500);
         }
 
         /// <summary>Načte .m3u, .m3u8 nebo .pls: seznam souborů a uložený díl (−1, když není).</summary>

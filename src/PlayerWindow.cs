@@ -87,6 +87,7 @@ namespace KamiPlayer
             Win.Topmost = set.OnTop;
             hostSlot.Child = host;
             InitList();
+            ApplyLanguage();
             vol.Value = set.Volume;
             UpdateButtons();
 
@@ -199,7 +200,7 @@ namespace KamiPlayer
             mpv.EndFile += (reason, err) =>
             {
                 if (reason == 4)
-                    MessageBox.Show(Win, "Soubor se nepodařilo přehrát" + (err == null ? "." : ": " + err), "Kami Player",
+                    MessageBox.Show(Win, L.T("Soubor se nepodařilo přehrát", "The file could not be played") + (err == null ? "." : ": " + err), "Kami Player",
                         MessageBoxButton.OK, MessageBoxImage.Warning);
             };
             mpv.Start(Win.Dispatcher);
@@ -448,9 +449,9 @@ namespace KamiPlayer
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "Otevřít film",
+                Title = L.T("Otevřít film", "Open movie"),
                 Multiselect = true,
-                Filter = "Video|" + string.Join(";", VideoExt.Select(x => "*" + x)) + "|Zvuk|*.mp3;*.flac;*.ogg;*.opus;*.m4a;*.wav;*.wma|Všechny soubory|*.*"
+                Filter = "Video|" + string.Join(";", VideoExt.Select(x => "*" + x)) + L.T("|Zvuk|*.mp3;*.flac;*.ogg;*.opus;*.m4a;*.wav;*.wma|Všechny soubory|*.*", "|Audio|*.mp3;*.flac;*.ogg;*.opus;*.m4a;*.wav;*.wma|All files|*.*")
             };
             if (dlg.ShowDialog(Win) == true)
                 Load(dlg.FileNames.OrderBy(f => f, Natural.Instance), false);
@@ -461,9 +462,9 @@ namespace KamiPlayer
             if (idle) return;
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "Načíst titulky",
+                Title = L.T("Načíst titulky", "Load subtitles"),
                 Multiselect = true,
-                Filter = "Titulky|" + string.Join(";", SubExt.Select(x => "*" + x)) + "|Všechny soubory|*.*"
+                Filter = L.T("Titulky|", "Subtitles|") + string.Join(";", SubExt.Select(x => "*" + x)) + L.T("|Všechny soubory|*.*", "|All files|*.*")
             };
             string path = mpv.Get("path");
             try { if (path != null && File.Exists(path)) dlg.InitialDirectory = Path.GetDirectoryName(path); } catch { }
@@ -508,13 +509,13 @@ namespace KamiPlayer
             double v = Math.Max(0, Math.Min(130, Math.Round(mpv.GetDouble("volume", vol.Value) + d)));
             mpv.Set("volume", v);
             if (muted && d > 0) mpv.Set("mute", "no");
-            Osd("Hlasitost " + v.ToString("0", Inv) + " %");
+            Osd(L.T("Hlasitost ", "Volume ") + v.ToString("0", Inv) + " %");
         }
 
         void ToggleMute()
         {
             mpv.Command("cycle", "mute");
-            Osd(mpv.GetFlag("mute") ? "Zvuk ztlumen" : "Zvuk zapnut");
+            Osd(mpv.GetFlag("mute") ? L.T("Zvuk ztlumen", "Muted") : L.T("Zvuk zapnut", "Sound on"));
         }
 
         void SubDelay(double d)
@@ -522,26 +523,26 @@ namespace KamiPlayer
             if (idle) return;
             if (d == 0) mpv.Set("sub-delay", "0");
             else mpv.Command("add", "sub-delay", d.ToString(Inv));
-            Osd("Posun titulků " + SubDelayText());
+            Osd(L.T("Posun titulků ", "Subtitle delay ") + SubDelayText());
         }
 
         string SubDelayText()
         {
-            return mpv.GetDouble("sub-delay", 0).ToString("+0.0;−0.0;0.0", Cs) + " s";
+            return mpv.GetDouble("sub-delay", 0).ToString("+0.0;−0.0;0.0", L.En ? Inv : Cs) + " s";
         }
 
         void SubScale(double d)
         {
             set.SubScale = Math.Max(0.4, Math.Min(3, Math.Round(set.SubScale + d, 2)));
             mpv.Set("sub-scale", set.SubScale);
-            Osd("Velikost titulků " + Math.Round(set.SubScale * 100) + " %");
+            Osd(L.T("Velikost titulků ", "Subtitle size ") + Math.Round(set.SubScale * 100) + " %");
         }
 
         void SubPos(double d)
         {
             set.SubPos = Math.Max(10, Math.Min(150, set.SubPos + d));
             mpv.Set("sub-pos", set.SubPos);
-            Osd(set.SubPos <= 100 ? "Titulky výš/níž: " + set.SubPos.ToString("0", Inv) : "Titulky pod obrazem: " + set.SubPos.ToString("0", Inv));
+            Osd(set.SubPos <= 100 ? L.T("Titulky výš/níž: ", "Subtitle position: ") + set.SubPos.ToString("0", Inv) : L.T("Titulky pod obrazem: ", "Subtitle position (below video): ") + set.SubPos.ToString("0", Inv));
         }
 
         void SetSubColor(string c) { set.SubColor = c; mpv.Set("sub-color", c); }
@@ -557,7 +558,7 @@ namespace KamiPlayer
         {
             if (idle) return;
             mpv.Command("cycle", "sub-visibility");
-            Osd(mpv.GetFlag("sub-visibility") ? "Titulky zobrazené" : "Titulky skryté");
+            Osd(mpv.GetFlag("sub-visibility") ? L.T("Titulky zobrazené", "Subtitles shown") : L.T("Titulky skryté", "Subtitles hidden"));
         }
 
         void CycleTrack(string type)
@@ -565,7 +566,7 @@ namespace KamiPlayer
             if (idle) return;
             mpv.Command("cycle", type);
             Track t = mpv.Tracks(type).FirstOrDefault(x => x.Selected);
-            Osd((type == "sub" ? "Titulky: " : "Zvuk: ") + (t == null ? "vypnuto" : Label(t)));
+            Osd((type == "sub" ? L.T("Titulky: ", "Subtitles: ") : L.T("Zvuk: ", "Audio: ")) + (t == null ? "vypnuto" : Label(t)));
         }
 
         void ToggleOnTop()
@@ -573,23 +574,23 @@ namespace KamiPlayer
             set.OnTop = !set.OnTop;
             Win.Topmost = set.OnTop;
             if (overlay != null) overlay.Topmost = set.OnTop;
-            Osd(set.OnTop ? "Vždy navrchu" : "Vždy navrchu vypnuto");
+            Osd(set.OnTop ? L.T("Vždy navrchu", "Always on top") : L.T("Vždy navrchu vypnuto", "Always on top off"));
         }
 
         void Help()
         {
             string text =
-                "Mezerník – přehrát / pozastavit\n" +
-                "← → – posun o 5 s  (Shift 1 s, Ctrl 1 min)\n" +
-                "↑ ↓ nebo kolečko – hlasitost,  M – ztlumit\n" +
-                "Enter, F, dvojklik – celá obrazovka,  Esc – zpět\n" +
-                "N / P – další / předchozí soubor\n" +
-                "Z / X – titulky o 0,1 s dříve / později,  C – vynulovat\n" +
-                "V – skrýt titulky,  S – další titulky,  A – další zvuk\n" +
-                "Ctrl+↑ ↓ – velikost titulků,  Shift+↑ ↓ – výška titulků\n" +
-                "L – načíst titulky,  O – otevřít,  T – vždy navrchu\n" +
-                ", . – snímek zpět / vpřed,  pravé tlačítko – nabídka";
-            if (idle) MessageBox.Show(Win, text, "Klávesové zkratky", MessageBoxButton.OK, MessageBoxImage.Information);
+                L.T("Mezerník – přehrát / pozastavit\n", "Space – play / pause\n") +
+                L.T("← → – posun o 5 s  (Shift 1 s, Ctrl 1 min)\n", "← → – seek 5 s  (Shift 1 s, Ctrl 1 min)\n") +
+                L.T("↑ ↓ nebo kolečko – hlasitost,  M – ztlumit\n", "↑ ↓ or mouse wheel – volume,  M – mute\n") +
+                L.T("Enter, F, dvojklik – celá obrazovka,  Esc – zpět\n", "Enter, F, double-click – full screen,  Esc – back\n") +
+                L.T("N / P – další / předchozí soubor\n", "N / P – next / previous file\n") +
+                L.T("Z / X – titulky o 0,1 s dříve / později,  C – vynulovat\n", "Z / X – subtitles 0.1 s earlier / later,  C – reset\n") +
+                L.T("V – skrýt titulky,  S – další titulky,  A – další zvuk\n", "V – hide subtitles,  S – next subtitles,  A – next audio\n") +
+                L.T("Ctrl+↑ ↓ – velikost titulků,  Shift+↑ ↓ – výška titulků\n", "Ctrl+↑ ↓ – subtitle size,  Shift+↑ ↓ – subtitle position\n") +
+                L.T("L – načíst titulky,  O – otevřít,  T – vždy navrchu\n", "L – load subtitles,  O – open,  T – always on top\n") +
+                L.T(", . – snímek zpět / vpřed,  pravé tlačítko – nabídka", ", . – frame back / forward,  right click – menu");
+            if (idle) MessageBox.Show(Win, text, L.T("Klávesové zkratky", "Keyboard shortcuts"), MessageBoxButton.OK, MessageBoxImage.Information);
             else Osd(text, 8000);
         }
 
@@ -612,11 +613,11 @@ namespace KamiPlayer
             if (!string.IsNullOrEmpty(t.Lang))
             {
                 string l;
-                parts.Add(Langs.TryGetValue(t.Lang.ToLowerInvariant(), out l) ? l : t.Lang);
+                parts.Add(Langs.TryGetValue(t.Lang.ToLowerInvariant(), out l) ? LangName(l) : t.Lang);
             }
             if (!string.IsNullOrEmpty(t.Title)) parts.Add(t.Title);
-            string s = parts.Count > 0 ? string.Join(" – ", parts) : "Stopa " + t.Id;
-            if (t.External) s += "  (soubor)";
+            string s = parts.Count > 0 ? string.Join(" – ", parts) : L.T("Stopa ", "Track ") + t.Id;
+            if (t.External) s += L.T("  (soubor)", "  (file)");
             else if (!string.IsNullOrEmpty(t.Codec)) s += "  (" + t.Codec + ")";
             return s;
         }
@@ -641,43 +642,43 @@ namespace KamiPlayer
         void FillSubs(ItemsControl m)
         {
             List<Track> tracks = idle ? new List<Track>() : mpv.Tracks("sub");
-            Item(m, "Vypnout titulky", null, () => mpv.Set("sid", "no"), !idle, !idle && !tracks.Any(t => t.Selected));
+            Item(m, L.T("Vypnout titulky", "Subtitles off"), null, () => mpv.Set("sid", "no"), !idle, !idle && !tracks.Any(t => t.Selected));
             foreach (Track t in tracks)
             {
                 long id = t.Id;
                 Item(m, Label(t), null, () => mpv.Set("sid", id.ToString(Inv)), true, t.Selected);
             }
             m.Items.Add(new Separator());
-            Item(m, "Načíst ze souboru…", "L", LoadSubs, !idle);
-            Item(m, "Zobrazovat titulky", "V", ToggleSubs, !idle, idle || mpv.GetFlag("sub-visibility"));
+            Item(m, L.T("Načíst ze souboru…", "Load from file…"), "L", LoadSubs, !idle);
+            Item(m, L.T("Zobrazovat titulky", "Show subtitles"), "V", ToggleSubs, !idle, idle || mpv.GetFlag("sub-visibility"));
 
-            MenuItem delay = Sub(m, "Posun titulků" + (idle ? "" : "   (" + SubDelayText() + ")"), !idle);
-            Item(delay, "O 0,1 s dříve", "Z", () => SubDelay(-0.1));
-            Item(delay, "O 0,1 s později", "X", () => SubDelay(0.1));
-            Item(delay, "O 1 s dříve", null, () => SubDelay(-1));
-            Item(delay, "O 1 s později", null, () => SubDelay(1));
-            Item(delay, "Vynulovat", "C", () => SubDelay(0));
+            MenuItem delay = Sub(m, L.T("Posun titulků", "Subtitle delay") + (idle ? "" : "   (" + SubDelayText() + ")"), !idle);
+            Item(delay, L.T("O 0,1 s dříve", "0.1 s earlier"), "Z", () => SubDelay(-0.1));
+            Item(delay, L.T("O 0,1 s později", "0.1 s later"), "X", () => SubDelay(0.1));
+            Item(delay, L.T("O 1 s dříve", "1 s earlier"), null, () => SubDelay(-1));
+            Item(delay, L.T("O 1 s později", "1 s later"), null, () => SubDelay(1));
+            Item(delay, L.T("Vynulovat", "Reset"), "C", () => SubDelay(0));
 
-            MenuItem look = Sub(m, "Vzhled titulků");
-            Item(look, "Větší", "Ctrl+↑", () => SubScale(0.1));
-            Item(look, "Menší", "Ctrl+↓", () => SubScale(-0.1));
-            Item(look, "Výš", "Shift+↑", () => SubPos(-3));
-            Item(look, "Níž", "Shift+↓", () => SubPos(3));
+            MenuItem look = Sub(m, L.T("Vzhled titulků", "Subtitle appearance"));
+            Item(look, L.T("Větší", "Larger"), "Ctrl+↑", () => SubScale(0.1));
+            Item(look, L.T("Menší", "Smaller"), "Ctrl+↓", () => SubScale(-0.1));
+            Item(look, L.T("Výš", "Higher"), "Shift+↑", () => SubPos(-3));
+            Item(look, L.T("Níž", "Lower"), "Shift+↓", () => SubPos(3));
             look.Items.Add(new Separator());
-            Item(look, "Bílé", null, () => SetSubColor("#FFFFFF"), true, set.SubColor == "#FFFFFF");
-            Item(look, "Žluté", null, () => SetSubColor("#FFE94D"), true, set.SubColor == "#FFE94D");
+            Item(look, L.T("Bílé", "White"), null, () => SetSubColor("#FFFFFF"), true, set.SubColor == "#FFFFFF");
+            Item(look, L.T("Žluté", "Yellow"), null, () => SetSubColor("#FFE94D"), true, set.SubColor == "#FFE94D");
             look.Items.Add(new Separator());
-            Item(look, "Výchozí velikost a výška", null, () =>
+            Item(look, L.T("Výchozí velikost a výška", "Default size and position"), null, () =>
             {
                 set.SubScale = 1; set.SubPos = 100;
                 mpv.Set("sub-scale", 1); mpv.Set("sub-pos", 100);
             });
 
-            MenuItem enc = Sub(m, "Kódování titulků");
+            MenuItem enc = Sub(m, L.T("Kódování titulků", "Subtitle encoding"));
             var cps = new[,]
             {
-                { "Středoevropské – Windows-1250 (doporučeno)", "cp1250" }, { "Středoevropské – ISO-8859-2", "iso-8859-2" },
-                { "Západoevropské – Windows-1252", "cp1252" }, { "Azbuka – Windows-1251", "cp1251" }, { "Zjistit automaticky", "auto" }
+                { L.T("Středoevropské – Windows-1250 (doporučeno)", "Central European – Windows-1250 (recommended)"), "cp1250" }, { L.T("Středoevropské – ISO-8859-2", "Central European – ISO-8859-2"), "iso-8859-2" },
+                { L.T("Západoevropské – Windows-1252", "Western European – Windows-1252"), "cp1252" }, { L.T("Azbuka – Windows-1251", "Cyrillic – Windows-1251"), "cp1251" }, { L.T("Zjistit automaticky", "Detect automatically"), "auto" }
             };
             for (int i = 0; i < cps.GetLength(0); i++)
             {
@@ -689,7 +690,7 @@ namespace KamiPlayer
         void FillAudio(ItemsControl m)
         {
             List<Track> tracks = idle ? new List<Track>() : mpv.Tracks("audio");
-            if (tracks.Count == 0) Item(m, "Žádná zvuková stopa", null, () => { }, false);
+            if (tracks.Count == 0) Item(m, L.T("Žádná zvuková stopa", "No audio track"), null, () => { }, false);
             foreach (Track t in tracks)
             {
                 long id = t.Id;
@@ -700,25 +701,26 @@ namespace KamiPlayer
         void ShowMenu(UIElement anchor)
         {
             var m = new ContextMenu();
-            Item(m, "Otevřít soubor…", "O", Open);
-            Item(m, "Zastavit", null, Stop, !idle);
+            Item(m, L.T("Otevřít soubor…", "Open file…"), "O", Open);
+            Item(m, L.T("Zastavit", "Stop"), null, Stop, !idle);
             m.Items.Add(new Separator());
-            FillSubs(Sub(m, "Titulky"));
-            FillAudio(Sub(m, "Zvuková stopa", !idle));
+            FillSubs(Sub(m, L.T("Titulky", "Subtitles")));
+            FillAudio(Sub(m, L.T("Zvuková stopa", "Audio track"), !idle));
             m.Items.Add(new Separator());
-            Item(m, "Celá obrazovka", "Enter", ToggleFull, true, full);
-            Item(m, "Seznam přehrávání", "E", ToggleList, true, set.ListVisible);
-            MenuItem pl = Sub(m, "Možnosti seznamu");
-            Item(pl, "Opakovat seznam dokola", null, ToggleLoop, true, set.LoopList);
-            Item(pl, "Přidat další soubory ze složky otevřeného filmu", null, ToggleAutoFolder, true, set.AutoFolder);
-            Item(pl, "Uložit seznam…", null, SaveListAs, playlistCount > 0);
-            Item(pl, "Otevřít seznam…", null, OpenListDialog);
-            Item(m, "Vždy navrchu", "T", ToggleOnTop, true, set.OnTop);
+            Item(m, L.T("Celá obrazovka", "Full screen"), "Enter", ToggleFull, true, full);
+            Item(m, L.T("Seznam přehrávání", "Playlist"), "E", ToggleList, true, set.ListVisible);
+            MenuItem pl = Sub(m, L.T("Možnosti seznamu", "Playlist options"));
+            Item(pl, L.T("Opakovat seznam dokola", "Repeat playlist"), null, ToggleLoop, true, set.LoopList);
+            Item(pl, L.T("Přidat další soubory ze složky otevřeného filmu", "Add other files from the movie's folder"), null, ToggleAutoFolder, true, set.AutoFolder);
+            Item(pl, L.T("Uložit seznam…", "Save playlist…"), null, SaveListAs, playlistCount > 0);
+            Item(pl, L.T("Otevřít seznam…", "Open playlist…"), null, OpenListDialog);
+            Item(m, L.T("Vždy navrchu", "Always on top"), "T", ToggleOnTop, true, set.OnTop);
             m.Items.Add(new Separator());
-            Item(m, "Přidat do nabídky „Otevřít v programu“", null, RegisterTypes);
-            Item(m, "Klávesové zkratky", "F1", Help);
-            Item(m, "☕ Podpořit autora (Buy Me a Coffee)", null, Program.OpenSupport);
-            Item(m, "Konec", "Alt+F4", () => Win.Close());
+            Item(m, L.T("Přidat do nabídky „Otevřít v programu“", "Add to the “Open with” menu"), null, RegisterTypes);
+            LanguageMenu(m);
+            Item(m, L.T("Klávesové zkratky", "Keyboard shortcuts"), "F1", Help);
+            Item(m, L.T("☕ Podpořit autora (Buy Me a Coffee)", "☕ Support the author (Buy Me a Coffee)"), null, Program.OpenSupport);
+            Item(m, L.T("Konec", "Exit"), "Alt+F4", () => Win.Close());
             OpenMenu(m, anchor);
         }
 
@@ -738,13 +740,13 @@ namespace KamiPlayer
             {
                 FileTypes.Register();
                 if (MessageBox.Show(Win,
-                        "Kami Player je v nabídce „Otevřít v programu“ u filmů.\n\nChcete ho nastavit jako výchozí přehrávač? Otevřu nastavení Windows, kde vyberte Kami Player u přípon .mkv, .mp4, .avi a dalších.",
+                        L.T("Kami Player je v nabídce „Otevřít v programu“ u filmů.\n\nChcete ho nastavit jako výchozí přehrávač? Otevřu nastavení Windows, kde vyberte Kami Player u přípon .mkv, .mp4, .avi a dalších.", "Kami Player is now in the “Open with” menu for videos.\n\nDo you want to make it the default player? Windows Settings will open; choose Kami Player for .mkv, .mp4, .avi and other extensions."),
                         "Kami Player", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
                     System.Diagnostics.Process.Start("ms-settings:defaultapps");
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Win, "Zápis se nepodařil: " + ex.Message, "Kami Player", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Win, L.T("Zápis se nepodařil: ", "Registration failed: ") + ex.Message, "Kami Player", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
