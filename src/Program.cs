@@ -8,16 +8,16 @@ using System.Text;
 using System.Windows;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Promítač")]
+[assembly: AssemblyTitle("Kami Player")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")]
 
-namespace Promitac
+namespace KamiPlayer
 {
     static class Program
     {
         public static string Dir = AppDomain.CurrentDomain.BaseDirectory;
-        public static string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Promitac");
+        public static string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KamiPlayer");
 
         [STAThread]
         static void Main(string[] args)
@@ -25,26 +25,26 @@ namespace Promitac
             if (!File.Exists(Path.Combine(Dir, "libmpv-2.dll")))
             {
                 MessageBox.Show("Chybí soubor libmpv-2.dll (jádro přehrávače).\n\nSpusťte stahnout-jadro.bat ve složce programu.",
-                    "Promítač", MessageBoxButton.OK, MessageBoxImage.Error);
+                    "Kami Player", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
             Directory.CreateDirectory(DataDir);
             var app = new Application();
             app.DispatcherUnhandledException += (s, e) =>
             {
-                MessageBox.Show("Nastala chyba: " + e.Exception.Message, "Promítač", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Nastala chyba: " + e.Exception.Message, "Kami Player", MessageBoxButton.OK, MessageBoxImage.Warning);
                 e.Handled = true;
             };
             app.Run(new PlayerWindow(args).Win);
         }
     }
 
-    /// <summary>Nastavení uložené v %APPDATA%\Promitac\nastaveni.ini.</summary>
+    /// <summary>Nastavení uložené v %APPDATA%\KamiPlayer\nastaveni.ini.</summary>
     class Settings
     {
         public double Volume = 80, SubScale = 1.0, SubPos = 100, Width = 1000, Height = 620;
         public string SubColor = "#FFFFFF", Codepage = "cp1250";
-        public bool OnTop;
+        public bool OnTop, ListVisible, LoopList, AutoFolder = true;
 
         static string FilePath { get { return Path.Combine(Program.DataDir, "nastaveni.ini"); } }
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -69,9 +69,17 @@ namespace Promitac
                 if (d.ContainsKey("barva_titulku")) s.SubColor = d["barva_titulku"];
                 if (d.ContainsKey("kodovani_titulku")) s.Codepage = d["kodovani_titulku"];
                 s.OnTop = d.ContainsKey("vzdy_navrchu") && d["vzdy_navrchu"] == "ano";
+                s.ListVisible = Flag(d, "seznam_zobrazen", s.ListVisible);
+                s.LoopList = Flag(d, "opakovat_seznam", s.LoopList);
+                s.AutoFolder = Flag(d, "pridavat_ze_slozky", s.AutoFolder);
             }
             catch { }
             return s;
+        }
+
+        static bool Flag(Dictionary<string, string> d, string key, bool def)
+        {
+            return d.ContainsKey(key) ? d[key] == "ano" : def;
         }
 
         static double Num(Dictionary<string, string> d, string key, double def)
@@ -92,6 +100,9 @@ namespace Promitac
                     "barva_titulku=" + SubColor,
                     "kodovani_titulku=" + Codepage,
                     "vzdy_navrchu=" + (OnTop ? "ano" : "ne"),
+                    "seznam_zobrazen=" + (ListVisible ? "ano" : "ne"),
+                    "opakovat_seznam=" + (LoopList ? "ano" : "ne"),
+                    "pridavat_ze_slozky=" + (AutoFolder ? "ano" : "ne"),
                     "sirka=" + Width.ToString("0", Inv),
                     "vyska=" + Height.ToString("0", Inv)
                 }, Encoding.UTF8);
@@ -100,7 +111,7 @@ namespace Promitac
         }
     }
 
-    /// <summary>Zápis Promítače do nabídky „Otevřít v programu“ ve Windows (jen pro přihlášeného uživatele).</summary>
+    /// <summary>Zápis Kami Playeru do nabídky „Otevřít v programu“ ve Windows (jen pro přihlášeného uživatele).</summary>
     static class FileTypes
     {
         public static readonly string[] Video =
@@ -113,22 +124,22 @@ namespace Promitac
         {
             string exe = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
             string cmd = "\"" + exe + "\" \"%1\"";
-            using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\Promitac.Video"))
+            using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\KamiPlayer.Video"))
             {
-                k.SetValue("", "Video (Promítač)");
+                k.SetValue("", "Video (Kami Player)");
                 using (RegistryKey i = k.CreateSubKey("DefaultIcon")) i.SetValue("", "\"" + exe + "\",0");
                 using (RegistryKey c = k.CreateSubKey(@"shell\open\command")) c.SetValue("", cmd);
             }
-            using (RegistryKey app = Registry.CurrentUser.CreateSubKey(@"Software\Classes\Applications\Promitac.exe"))
+            using (RegistryKey app = Registry.CurrentUser.CreateSubKey(@"Software\Classes\Applications\KamiPlayer.exe"))
             {
-                app.SetValue("FriendlyAppName", "Promítač");
+                app.SetValue("FriendlyAppName", "Kami Player");
                 using (RegistryKey c = app.CreateSubKey(@"shell\open\command")) c.SetValue("", cmd);
                 using (RegistryKey st = app.CreateSubKey("SupportedTypes"))
                     foreach (string ext in Video) st.SetValue(ext, "");
             }
             foreach (string ext in Video)
                 using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + ext + @"\OpenWithProgids"))
-                    k.SetValue("Promitac.Video", new byte[0], RegistryValueKind.None);
+                    k.SetValue("KamiPlayer.Video", new byte[0], RegistryValueKind.None);
             SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
         }
 

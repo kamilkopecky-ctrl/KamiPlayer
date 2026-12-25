@@ -13,9 +13,9 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace Promitac
+namespace KamiPlayer
 {
-    class PlayerWindow
+    partial class PlayerWindow
     {
         public Window Win;
         readonly Settings set = Settings.Load();
@@ -51,7 +51,7 @@ namespace Promitac
         {
             "SPACE", "ENTER", "KP_ENTER", "Alt+ENTER", "ESC", "LEFT", "RIGHT", "UP", "DOWN",
             "Shift+LEFT", "Shift+RIGHT", "Ctrl+LEFT", "Ctrl+RIGHT", "Ctrl+UP", "Ctrl+DOWN", "Shift+UP", "Shift+DOWN",
-            "PGUP", "PGDWN", "F1", ".", ",", "a", "c", "f", "l", "m", "n", "o", "p", "s", "t", "v", "x", "z",
+            "PGUP", "PGDWN", "F1", ".", ",", "a", "c", "f", "l", "m", "n", "o", "p", "s", "t", "v", "x", "z", "e",
             "MBTN_LEFT_DBL", "MBTN_RIGHT", "MBTN_MID", "WHEEL_UP", "WHEEL_DOWN", "MOUSE_MOVE",
             "PLAYPAUSE", "PLAY", "PAUSE", "STOP", "NEXT", "PREV"
         };
@@ -86,6 +86,7 @@ namespace Promitac
             Win.Height = Math.Max(320, set.Height);
             Win.Topmost = set.OnTop;
             hostSlot.Child = host;
+            InitList();
             vol.Value = set.Volume;
             UpdateButtons();
 
@@ -93,7 +94,7 @@ namespace Promitac
             Win.Closing += (s, e) => Close();
             Win.PreviewKeyDown += OnKey;
             Win.Drop += OnDrop;
-            Win.PreviewMouseWheel += (s, e) => { if (menu == null || !menu.IsOpen) Volume(e.Delta > 0 ? 5 : -5); };
+            Win.PreviewMouseWheel += (s, e) => { if ((menu == null || !menu.IsOpen) && !listPanel.IsMouseOver) Volume(e.Delta > 0 ? 5 : -5); };
             placeholder.MouseLeftButtonUp += (s, e) => Open();
             placeholder.MouseRightButtonUp += (s, e) => ShowMenu(null);
 
@@ -153,7 +154,7 @@ namespace Promitac
 
             string conf = Path.Combine(Program.DataDir, "input.conf");
             var sb = new StringBuilder();
-            foreach (string k in MpvKeys) sb.Append(k).Append(" script-message promitac ").Append(k).Append('\n');
+            foreach (string k in MpvKeys) sb.Append(k).Append(" script-message kamiplayer ").Append(k).Append('\n');
             File.WriteAllText(conf, sb.ToString(), new UTF8Encoding(false));
             string later = Path.Combine(Program.DataDir, "pozice");
             Directory.CreateDirectory(later);
@@ -174,7 +175,7 @@ namespace Promitac
                 { "osd-font", "Segoe UI" }, { "osd-font-size", "30" }, { "osd-duration", "1500" }, { "osd-bar-h", "2.5" },
                 { "save-position-on-quit", "yes" }, { "watch-later-dir", later },
                 { "watch-later-options", "start,sid,aid,sub-delay,audio-delay" },
-                { "autocreate-playlist", "filter" }, { "directory-filter", "video" }
+                { "autocreate-playlist", set.AutoFolder ? "filter" : "no" }, { "loop-playlist", set.LoopList ? "inf" : "no" }, { "directory-filter-types", "video,audio" }
             };
             for (int i = 0; i < opts.GetLength(0); i++) mpv.SetOption(opts[i, 0], opts[i, 1]);
             mpv.Initialize();
@@ -188,12 +189,13 @@ namespace Promitac
             mpv.Observe("media-title", MpvPlayer.FmtString);
             mpv.Observe("playlist-pos", MpvPlayer.FmtInt64);
             mpv.Observe("playlist-count", MpvPlayer.FmtInt64);
+            mpv.Observe("playlist", MpvPlayer.FmtString);
             mpv.PropertyChanged += OnProp;
-            mpv.ClientMessage += a => { if (a.Length >= 2 && a[0] == "promitac") { Log("z mpv"); Handle(a[1]); } };
+            mpv.ClientMessage += a => { if (a.Length >= 2 && a[0] == "kamiplayer") { Log("z mpv"); Handle(a[1]); } };
             mpv.EndFile += (reason, err) =>
             {
                 if (reason == 4)
-                    MessageBox.Show(Win, "Soubor se nepodařilo přehrát" + (err == null ? "." : ": " + err), "Promítač",
+                    MessageBox.Show(Win, "Soubor se nepodařilo přehrát" + (err == null ? "." : ": " + err), "Kami Player",
                         MessageBoxButton.OK, MessageBoxImage.Warning);
             };
             mpv.Start(Win.Dispatcher);
@@ -205,6 +207,7 @@ namespace Promitac
         {
             if (mpv == null) return;
             SavePosition();
+            SaveCurrentList();
             set.Volume = mpv.GetDouble("volume", set.Volume);
             Rect r = Win.WindowState == WindowState.Normal && !full ? new Rect(0, 0, Win.Width, Win.Height) : Win.RestoreBounds;
             if (!r.IsEmpty && r.Width > 0) { set.Width = r.Width; set.Height = r.Height; }
@@ -271,19 +274,25 @@ namespace Promitac
                 case "playlist-pos":
                     playlistPos = v is long ? (long)v : -1;
                     UpdateTitle();
+                    if (playlistPos >= 0) lastPlayed = playlistPos;
+                    RefreshList();
+                    SaveCurrentList();
                     break;
                 case "playlist-count":
                     playlistCount = v is long ? (long)v : 0;
                     UpdateTitle();
                     UpdateButtons();
                     break;
+                case "playlist":
+                    RefreshList();
+                    break;
             }
         }
 
         void UpdateTitle()
         {
-            if (idle || title == "") { Win.Title = "Promítač"; info.Text = ""; return; }
-            Win.Title = title + " – Promítač";
+            if (idle || title == "") { Win.Title = "Kami Player"; info.Text = ""; return; }
+            Win.Title = title + " – Kami Player";
             info.Text = playlistCount > 1 ? title + "   (" + (playlistPos + 1) + "/" + playlistCount + ")" : title;
         }
 
@@ -291,7 +300,7 @@ namespace Promitac
 
         void UpdateButtons()
         {
-            bPrev.IsEnabled = bNext.IsEnabled = !idle && playlistCount > 1;
+            bPrev.IsEnabled = bNext.IsEnabled = playlistCount > 1;
             bStop.IsEnabled = bSubs.IsEnabled = bAudio.IsEnabled = !idle;
         }
 
@@ -313,6 +322,7 @@ namespace Promitac
         void OnKey(object sender, KeyEventArgs e)
         {
             if (menu != null && menu.IsOpen) return;
+            if (ListKey(e)) return;
             string name = KeyName(e);
             if (name == null) return;
             e.Handled = true;
@@ -387,6 +397,7 @@ namespace Promitac
                 case "o": Open(); break;
                 case "l": LoadSubs(); break;
                 case "t": ToggleOnTop(); break;
+                case "e": ToggleList(); break;
                 case "F1": Help(); break;
                 case ".": if (!idle) mpv.Command("frame-step"); break;
                 case ",": if (!idle) mpv.Command("frame-back-step"); break;
@@ -395,7 +406,7 @@ namespace Promitac
             }
         }
 
-        static readonly bool Debug = Environment.GetEnvironmentVariable("PROMITAC_LADENI") == "1";
+        static readonly bool Debug = Environment.GetEnvironmentVariable("KAMIPLAYER_LADENI") == "1";
         static void Log(string s)
         {
             if (Debug) File.AppendAllText(Path.Combine(Program.DataDir, "ladeni.log"), DateTime.Now.ToString("HH:mm:ss.fff ") + s + "\r\n");
@@ -409,9 +420,13 @@ namespace Promitac
         {
             if (mpv == null) return;
             if (!idle && !append) SavePosition();
+            var items = files.ToList();
+            if (!append && items.Count == 1 && IsList(items[0])) { OpenList(items[0]); return; }
+            if (!append) currentList = null;
             bool first = !append;
-            foreach (string f in files)
+            foreach (string f in items)
             {
+                if (IsList(f)) { mpv.Command("loadlist", f, first ? "replace" : "append-play"); first = false; continue; }
                 mpv.Command("loadfile", f, first ? "replace" : "append-play");
                 first = false;
             }
@@ -434,7 +449,7 @@ namespace Promitac
                 Filter = "Video|" + string.Join(";", VideoExt.Select(x => "*" + x)) + "|Zvuk|*.mp3;*.flac;*.ogg;*.opus;*.m4a;*.wav;*.wma|Všechny soubory|*.*"
             };
             if (dlg.ShowDialog(Win) == true)
-                Load(dlg.FileNames.OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase), false);
+                Load(dlg.FileNames.OrderBy(f => f, Natural.Instance), false);
         }
 
         void LoadSubs()
@@ -459,18 +474,23 @@ namespace Promitac
             if (!idle && files.All(IsSub))
                 foreach (string f in files) mpv.Command("sub-add", f, "select");
             else
-                Load(files.OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase), (Keyboard.Modifiers & ModifierKeys.Shift) != 0);
+                Load(files.OrderBy(f => f, Natural.Instance), (Keyboard.Modifiers & ModifierKeys.Shift) != 0);
         }
 
         void TogglePause()
         {
-            if (idle) { Open(); return; }
+            if (idle)
+            {
+                if (playlistCount > 0) PlayIndex(Math.Min(Math.Max(lastPlayed, 0), playlistCount - 1));
+                else Open();
+                return;
+            }
             mpv.Command("cycle", "pause");
         }
 
-        void Stop() { if (idle) return; SavePosition(); mpv.Command("stop"); }
-        void Next() { if (idle || playlistPos >= playlistCount - 1) return; SavePosition(); mpv.Command("playlist-next"); }
-        void Prev() { if (idle || playlistPos <= 0) return; SavePosition(); mpv.Command("playlist-prev"); }
+        void Stop() { if (idle) return; SavePosition(); mpv.Command("stop", "keep-playlist"); }
+        void Next() { if (playlistCount < 2) return; if (idle) { PlayIndex(Math.Min(lastPlayed + 1, playlistCount - 1)); return; } if (playlistPos >= playlistCount - 1 && !set.LoopList) return; SavePosition(); mpv.Command("playlist-next"); }
+        void Prev() { if (playlistCount < 2) return; if (idle) { PlayIndex(Math.Max(lastPlayed - 1, 0)); return; } if (playlistPos <= 0 && !set.LoopList) return; SavePosition(); mpv.Command("playlist-prev"); }
 
         void SeekBy(double s)
         {
@@ -683,6 +703,12 @@ namespace Promitac
             FillAudio(Sub(m, "Zvuková stopa", !idle));
             m.Items.Add(new Separator());
             Item(m, "Celá obrazovka", "Enter", ToggleFull, true, full);
+            Item(m, "Seznam přehrávání", "E", ToggleList, true, set.ListVisible);
+            MenuItem pl = Sub(m, "Možnosti seznamu");
+            Item(pl, "Opakovat seznam dokola", null, ToggleLoop, true, set.LoopList);
+            Item(pl, "Přidat další soubory ze složky otevřeného filmu", null, ToggleAutoFolder, true, set.AutoFolder);
+            Item(pl, "Uložit seznam…", null, SaveListAs, playlistCount > 0);
+            Item(pl, "Otevřít seznam…", null, OpenListDialog);
             Item(m, "Vždy navrchu", "T", ToggleOnTop, true, set.OnTop);
             m.Items.Add(new Separator());
             Item(m, "Přidat do nabídky „Otevřít v programu“", null, RegisterTypes);
@@ -707,13 +733,13 @@ namespace Promitac
             {
                 FileTypes.Register();
                 if (MessageBox.Show(Win,
-                        "Promítač je v nabídce „Otevřít v programu“ u filmů.\n\nChcete ho nastavit jako výchozí přehrávač? Otevřu nastavení Windows, kde vyberte Promítač u přípon .mkv, .mp4, .avi a dalších.",
-                        "Promítač", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+                        "Kami Player je v nabídce „Otevřít v programu“ u filmů.\n\nChcete ho nastavit jako výchozí přehrávač? Otevřu nastavení Windows, kde vyberte Kami Player u přípon .mkv, .mp4, .avi a dalších.",
+                        "Kami Player", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
                     System.Diagnostics.Process.Start("ms-settings:defaultapps");
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Win, "Zápis se nepodařil: " + ex.Message, "Promítač", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Win, "Zápis se nepodařil: " + ex.Message, "Kami Player", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -731,6 +757,7 @@ namespace Promitac
             if (Win.WindowState == WindowState.Maximized) Win.WindowState = WindowState.Normal;
             Win.WindowState = WindowState.Maximized;
 
+            listPanel.Visibility = Visibility.Collapsed;
             barSlot.Child = null;
             overlay = new Window
             {
@@ -755,6 +782,7 @@ namespace Promitac
             if (mpv != null) mpv.Set("sub-margin-y", "22");
             if (overlay != null) { overlay.Content = null; overlay.Close(); overlay = null; }
             barSlot.Child = bar;
+            listPanel.Visibility = set.ListVisible ? Visibility.Visible : Visibility.Collapsed;
             Win.WindowStyle = WindowStyle.SingleBorderWindow;
             Win.ResizeMode = ResizeMode.CanResize;
             Win.WindowState = stateBeforeFull;

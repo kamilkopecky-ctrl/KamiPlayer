@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 
-namespace Promitac
+namespace KamiPlayer
 {
     static class Win32
     {
@@ -65,12 +65,12 @@ namespace Promitac
                     hInstance = Win32.GetModuleHandle(null),
                     hCursor = Win32.LoadCursor(IntPtr.Zero, 32512),
                     hbrBackground = Win32.GetStockObject(4),
-                    lpszClassName = "PromitacVideo"
+                    lpszClassName = "KamiPlayerVideo"
                 };
                 Win32.RegisterClassEx(ref wc);
                 registered = true;
             }
-            Child = Win32.CreateWindowEx(0, "PromitacVideo", "", WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
+            Child = Win32.CreateWindowEx(0, "KamiPlayerVideo", "", WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
                 0, 0, 16, 16, parent.Handle, IntPtr.Zero, Win32.GetModuleHandle(null), IntPtr.Zero);
             return new HandleRef(this, Child);
         }

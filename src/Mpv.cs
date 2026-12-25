@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Threading;
 
-namespace Promitac
+namespace KamiPlayer
 {
     /// <summary>Volání knihovny libmpv-2.dll (jádro přehrávače mpv).</summary>
     static class MpvNative

@@ -1,11 +1,11 @@
-# Stahne nejnovejsi libmpv-2.dll pro Windows x64 a ulozi ji vedle Promitac.exe.
+# Stahne nejnovejsi libmpv-2.dll pro Windows x64 a ulozi ji vedle KamiPlayer.exe.
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $root = Split-Path $PSScriptRoot -Parent
-$rel = Invoke-RestMethod 'https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest' -Headers @{ 'User-Agent' = 'Promitac' }
+$rel = Invoke-RestMethod 'https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest' -Headers @{ 'User-Agent' = 'KamiPlayer' }
 $asset = $rel.assets | Where-Object { $_.name -match '^mpv-dev-x86_64-\d+-git-.*\.7z$' } | Select-Object -First 1
 if (-not $asset) { throw 'Ve vydani nebyl nalezen balik mpv-dev-x86_64.' }
-$tmp = Join-Path $env:TEMP ('promitac-jadro-' + [guid]::NewGuid())
+$tmp = Join-Path $env:TEMP ('kamiplayer-jadro-' + [guid]::NewGuid())
 New-Item -ItemType Directory $tmp | Out-Null
 try {
   Write-Host "Stahuji $($asset.name) ($([math]::Round($asset.size / 1MB)) MB)..."

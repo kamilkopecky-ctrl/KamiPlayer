@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Promítač" Width="1000" Height="620" MinWidth="520" MinHeight="320"
+        Title="Kami Player" Width="1000" Height="620" MinWidth="520" MinHeight="320"
         Background="#0E0E10" AllowDrop="True" UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display">
   <Window.Resources>
@@ -103,6 +103,27 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <Style x:Key="Row" TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="b" Background="Transparent" Padding="10,5" Margin="4,1" CornerRadius="5">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="b" Property="Background" Value="#1CFFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="b" Property="Background" Value="#33508CC8"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
   </Window.Resources>
 
   <Grid>
@@ -111,17 +132,57 @@
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+
     <!-- Obraz: pod nativním oknem s videem je úvodní plocha, viditelná, když nic nehraje. -->
     <Grid x:Name="VideoArea" Background="Black">
       <Grid x:Name="Placeholder" Background="#0E0E10" Cursor="Hand">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
           <TextBlock Text="&#xE714;" FontFamily="{StaticResource Icons}" FontSize="56" Foreground="#3FA9F5" HorizontalAlignment="Center"/>
-          <TextBlock Text="Promítač" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Fg}" HorizontalAlignment="Center" Margin="0,14,0,6"/>
+          <TextBlock Text="Kami Player" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Fg}" HorizontalAlignment="Center" Margin="0,14,0,6"/>
           <TextBlock Text="Přetáhněte sem film nebo klikněte a vyberte soubor" FontSize="14" Foreground="{StaticResource FgDim}" HorizontalAlignment="Center"/>
           <TextBlock Text="F1 zobrazí klávesové zkratky" FontSize="12" Foreground="#6A6A70" HorizontalAlignment="Center" Margin="0,6,0,0"/>
         </StackPanel>
       </Grid>
       <Border x:Name="HostSlot"/>
+    </Grid>
+
+    <!-- Seznam přehrávání -->
+    <Border x:Name="ListPanel" Grid.Column="1" Width="330" Background="#161618" BorderBrush="#2A2A2E" BorderThickness="1,0,0,0" Visibility="Collapsed">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="14,8,6,4">
+          <Button x:Name="LClose" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="&#xE711;" Width="30" Height="28" FontSize="11" ToolTip="Zavřít seznam (E)"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Seznam přehrávání" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Fg}"/>
+            <TextBlock x:Name="ListInfo" FontSize="11" Foreground="{StaticResource FgDim}" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+        </DockPanel>
+        <Border DockPanel.Dock="Bottom" BorderBrush="#2A2A2E" BorderThickness="0,1,0,0" Padding="6,4">
+          <WrapPanel>
+            <Button x:Name="LAdd" Style="{StaticResource Btn}" Content="&#xE710;" Width="31" ToolTip="Přidat soubory"/>
+            <Button x:Name="LAddFolder" Style="{StaticResource Btn}" Content="&#xE8F4;" Width="31" ToolTip="Přidat složku (třeba celou sérii)"/>
+            <Button x:Name="LUp" Style="{StaticResource Btn}" Content="&#xE70E;" Width="31" ToolTip="Posunout nahoru (Ctrl+↑)"/>
+            <Button x:Name="LDown" Style="{StaticResource Btn}" Content="&#xE70D;" Width="31" ToolTip="Posunout dolů (Ctrl+↓)"/>
+            <Button x:Name="LRemove" Style="{StaticResource Btn}" Content="&#xE738;" Width="31" ToolTip="Odebrat ze seznamu (Delete)"/>
+            <Button x:Name="LClear" Style="{StaticResource Btn}" Content="&#xE74D;" Width="31" ToolTip="Vyprázdnit seznam"/>
+            <Button x:Name="LShuffle" Style="{StaticResource Btn}" Content="&#xE8B1;" Width="31" ToolTip="Zamíchat pořadí"/>
+            <Button x:Name="LLoop" Style="{StaticResource Btn}" Content="&#xE8EE;" Width="31" ToolTip="Opakovat seznam dokola"/>
+            <Button x:Name="LSave" Style="{StaticResource Btn}" Content="&#xE74E;" Width="31" ToolTip="Uložit seznam do souboru"/>
+            <Button x:Name="LOpen" Style="{StaticResource Btn}" Content="&#xE8E5;" Width="31" ToolTip="Otevřít uložený seznam"/>
+          </WrapPanel>
+        </Border>
+        <Grid>
+          <TextBlock x:Name="ListEmpty" Text="Seznam je prázdný.&#x0a;Přetáhněte sem filmy nebo celou složku&#x0a;s díly, nebo použijte tlačítka dole."
+                     Foreground="#6A6A70" FontSize="12" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12"/>
+          <ListBox x:Name="List" Background="Transparent" BorderThickness="0" AllowDrop="True" SelectionMode="Extended"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemContainerStyle="{StaticResource Row}"/>
+        </Grid>
+      </DockPanel>
+    </Border>
     </Grid>
 
     <Border x:Name="BarSlot" Grid.Row="1">
@@ -145,6 +206,7 @@
               <Button x:Name="BAudio" Style="{StaticResource Btn}" Content="&#xE8D6;" ToolTip="Zvuková stopa"/>
               <Button x:Name="BMute" Style="{StaticResource Btn}" Content="&#xE767;" ToolTip="Ztlumit (M)"/>
               <Slider x:Name="Vol" Style="{StaticResource Bar}" Width="96" Minimum="0" Maximum="130" Margin="2,0,8,0" ToolTip="Hlasitost (šipky nahoru a dolů, kolečko myši)"/>
+              <Button x:Name="BList" Style="{StaticResource Btn}" Content="&#xE8FD;" ToolTip="Seznam přehrávání (E)"/>
               <Button x:Name="BMenu" Style="{StaticResource Btn}" Content="&#xE712;" ToolTip="Nabídka (pravé tlačítko myši)"/>
               <Button x:Name="BFull" Style="{StaticResource Btn}" Content="&#xE740;" ToolTip="Celá obrazovka (Enter, dvojklik)"/>
             </StackPanel>
